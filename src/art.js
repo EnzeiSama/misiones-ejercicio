@@ -1,4 +1,4 @@
-// Modern painting palettes, organic SVG brushstroke generator, and artistic confetti
+// Modern painting palettes v2.1 — dynamic legend SVG swatches & HiDPI single-instance confetti
 
 export const ART_PALETTE_SETS = {
   matisse: {
@@ -46,6 +46,47 @@ export function getPaletteSet(paletteId) {
   return ART_PALETTE_SETS[paletteId] || ART_PALETTE_SETS.matisse;
 }
 
+export function buildLegendHTML(paletteId = 'matisse') {
+  const set = getPaletteSet(paletteId);
+  const [c0, c1, c2, c3] = set.swatches;
+  return `
+    <div class="legend-item">
+      <span class="legend-swatch" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M-2 14 C2 2, 16 0, 24 8 C26 18, 16 26, 4 24 Z" fill="${c0}" opacity="0.88"/>
+          <path d="M2 19 C9 11, 15 10, 23 4" stroke="${c1}" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.84"/>
+          <circle cx="18" cy="18" r="3.2" fill="${c3}"/>
+        </svg>
+      </span>
+      <span>Meta 100%</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-swatch" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M-1 20 C6 12, 12 8, 22 4" stroke="${c2}" stroke-width="6.5" stroke-linecap="round" fill="none" opacity="0.84"/>
+          <path d="M10 21 C15 17, 19 15, 24 14" stroke="${c3}" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.85"/>
+        </svg>
+      </span>
+      <span>Parcial</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-swatch" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M-2 16 C8 12, 16 18, 26 14 L26 26 L-2 26 Z" fill="${set.rest.wash}" opacity="0.45"/>
+          <path d="M0 10 C8 6, 16 12, 24 8" stroke="${set.rest.stroke}" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75"/>
+        </svg>
+      </span>
+      <span>Descanso / Escudo</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-swatch legend-swatch-empty" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 20 L20 4 M8 22 L22 8 M2 16 L16 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.3"/></svg>
+      </span>
+      <span>Sin ejercicio</span>
+    </div>
+  `;
+}
+
 export function buildModernArtSVG(stateType, dayNum, monthIndex, paletteId = 'matisse') {
   if (stateType === 'future' || stateType === 'unstarted') {
     return '';
@@ -54,14 +95,13 @@ export function buildModernArtSVG(stateType, dayNum, monthIndex, paletteId = 'ma
   const set = getPaletteSet(paletteId);
 
   if (stateType === 'rest' || stateType === 'freeze') {
-    // Calm serene watercolor horizon wash for intentional rest or shield days
     const isShield = stateType === 'freeze';
     return `
       <svg viewBox="0 0 64 64" class="art-svg" aria-hidden="true">
         <path d="M-4 44 C16 32, 44 50, 68 36 L68 68 L-4 68 Z" fill="${set.rest.wash}" opacity="0.34"/>
         <path d="M-2 26 C18 18, 42 32, 66 20" stroke="${set.rest.stroke}" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.52"/>
         ${isShield
-          ? `<circle cx="50" cy="14" r="6" fill="${set.swatches[3]}" opacity="0.82"/>`
+          ? `<circle cx="50" cy="14" r="6" fill="${set.swatches[3]}" opacity="0.86"/>`
           : `<circle cx="50" cy="14" r="4.5" fill="${set.rest.wash}" opacity="0.55"/>`
         }
       </svg>
@@ -121,28 +161,54 @@ export function buildModernArtSVG(stateType, dayNum, monthIndex, paletteId = 'ma
   return `<svg viewBox="0 0 64 64" class="art-svg" aria-hidden="true">${fullCompositions[variant]}</svg>`;
 }
 
-// Lightweight artistic confetti celebration respecting prefers-reduced-motion
+// Single-instance HiDPI confetti burst respecting prefers-reduced-motion
+let activeConfettiRaf = null;
+let activeConfettiCanvas = null;
+
 export function launchConfetti(paletteId = 'matisse') {
+  if (typeof window === 'undefined') return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     return;
   }
 
+  if (activeConfettiRaf) {
+    cancelAnimationFrame(activeConfettiRaf);
+    activeConfettiRaf = null;
+  }
+  if (activeConfettiCanvas) {
+    activeConfettiCanvas.remove();
+    activeConfettiCanvas = null;
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
   const canvas = document.createElement('canvas');
   canvas.className = 'confetti-canvas';
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  canvas.style.width = `${w}px`;
+  canvas.style.height = `${h}px`;
   document.body.appendChild(canvas);
+  activeConfettiCanvas = canvas;
 
   const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    canvas.remove();
+    activeConfettiCanvas = null;
+    return;
+  }
+  ctx.scale(dpr, dpr);
+
   const colors = getPaletteSet(paletteId).swatches;
-  const particles = Array.from({ length: 56 }, () => ({
-    x: canvas.width * (0.2 + Math.random() * 0.6),
-    y: canvas.height * 0.25 + (Math.random() * 40 - 20),
-    vx: (Math.random() - 0.5) * 11,
+  const particles = Array.from({ length: 54 }, () => ({
+    x: w * (0.2 + Math.random() * 0.6),
+    y: h * 0.25 + (Math.random() * 40 - 20),
+    vx: (Math.random() - 0.5) * 10,
     vy: -6 - Math.random() * 8,
     size: 6 + Math.random() * 6,
     rot: Math.random() * Math.PI * 2,
-    vRot: (Math.random() - 0.5) * 0.25,
+    vRot: (Math.random() - 0.5) * 0.24,
     color: colors[Math.floor(Math.random() * colors.length)],
     shape: Math.random() > 0.4 ? 'rect' : 'circle'
   }));
@@ -150,13 +216,14 @@ export function launchConfetti(paletteId = 'matisse') {
   const start = performance.now();
   function tick(now) {
     const elapsed = now - start;
-    if (elapsed > 1700) {
+    if (elapsed > 1650) {
       canvas.remove();
+      if (activeConfettiCanvas === canvas) activeConfettiCanvas = null;
+      activeConfettiRaf = null;
       return;
     }
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const alpha = Math.max(0, 1 - elapsed / 1700);
-    ctx.globalAlpha = alpha;
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = Math.max(0, 1 - elapsed / 1650);
 
     for (const p of particles) {
       p.x += p.vx;
@@ -178,7 +245,7 @@ export function launchConfetti(paletteId = 'matisse') {
       }
       ctx.restore();
     }
-    requestAnimationFrame(tick);
+    activeConfettiRaf = requestAnimationFrame(tick);
   }
-  requestAnimationFrame(tick);
+  activeConfettiRaf = requestAnimationFrame(tick);
 }
