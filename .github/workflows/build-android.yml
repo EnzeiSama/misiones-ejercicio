@@ -11,6 +11,10 @@ on:
       - "android/**"
       - "capacitor.config.json"
       - "package.json"
+      - ".github/workflows/build-android.yml"
+
+permissions:
+  contents: write
 
 jobs:
   build-android:
@@ -45,8 +49,20 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Renombrar APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Misiones-de-Ejercicio-v2.0.apk
+
+      - name: Publicar APK directo en Release v2.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload v2.0.0 Misiones-de-Ejercicio-v2.0.apk --clobber || \
+          gh release create v2.0.0 Misiones-de-Ejercicio-v2.0.apk \
+            --title "Misiones de Ejercicio v2.0 (Android APK)" \
+            --notes "APK directo de Misiones de Ejercicio v2.0 para Android."
+
       - name: Subir APK como artefacto
         uses: actions/upload-artifact@v4
         with:
           name: misiones-ejercicio-android-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: Misiones-de-Ejercicio-v2.0.apk
