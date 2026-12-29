@@ -1,0 +1,14 @@
+{
+  "appId": "com.enzeisama.misiones.ejercicio",
+  "appName": "Misiones de Ejercicio",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "backgroundColor": "#F6F3EC"
+    }
+  }
+}

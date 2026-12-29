@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+
+# Android build outputs
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+
+# iOS build outputs
+ios/DerivedData/
+ios/App/Pods/
+ios/App/build/
