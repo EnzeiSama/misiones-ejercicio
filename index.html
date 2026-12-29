@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Misiones de Ejercicio</title>
-  <meta name="description" content="Organiza tus misiones diarias de ejercicio, gana experiencia y sube de nivel mientras pintas tu calendario mensual." />
+  <meta name="description" content="App móvil y PWA de misiones diarias de ejercicio con XP, niveles, medallas, temporizador integrado y calendario estilo pintura moderna." />
   <meta name="theme-color" content="#F6F3EC" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#131416" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -16,7 +16,7 @@
 <body>
   <div id="app" class="app-shell">
 
-    <!-- Header -->
+    <!-- Top Header -->
     <header class="app-header">
       <div class="header-title-block">
         <div class="header-meta">
@@ -38,6 +38,10 @@
           </button>
         </div>
 
+        <button id="btn-open-timer" type="button" title="Abrir temporizador" aria-label="Abrir temporizador" class="btn-secondary btn-icon-sq">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>
+        </button>
+
         <button id="btn-theme-toggle" type="button" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema claro/oscuro" class="btn-secondary btn-icon-sq">
           <svg id="icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
           <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -55,203 +59,480 @@
       </div>
     </header>
 
-    <!-- Overview Grid: Daily Ring + XP & Level -->
-    <section aria-label="Resumen diario y nivel" class="overview-grid">
-      <!-- Daily Progress -->
-      <div class="surface-card summary-card">
-        <div class="ring-wrap" aria-hidden="true">
-          <svg class="ring-svg" viewBox="0 0 96 96">
-            <circle cx="48" cy="48" r="40" fill="none" class="ring-bg" stroke-width="8" />
-            <circle id="summary-ring" cx="48" cy="48" r="40" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" class="ring-progress" />
-          </svg>
-          <div class="ring-center">
-            <span id="summary-percent" class="ring-pct tabular">0%</span>
-            <span class="ring-label">meta</span>
+    <!-- Desktop Primary Navigation Bar -->
+    <nav class="desktop-nav" aria-label="Navegación principal">
+      <button type="button" data-nav="today" class="nav-pill nav-pill-active">Hoy</button>
+      <button type="button" data-nav="calendar" class="nav-pill">Lienzo Mensual</button>
+      <button type="button" data-nav="progress" class="nav-pill">Progreso y Medallas</button>
+      <button type="button" data-nav="settings" class="nav-pill">Ajustes</button>
+    </nav>
+
+    <!-- ================================================================
+         VIEW 1: HOY (Daily Missions + Overview + Mood/Note)
+         ================================================================ -->
+    <div id="view-today" class="view-section">
+
+      <!-- Overview Grid: Daily Ring + XP/Level -->
+      <section aria-label="Resumen diario y nivel" class="overview-grid">
+        <div class="surface-card summary-card">
+          <div class="ring-wrap" aria-hidden="true">
+            <svg class="ring-svg" viewBox="0 0 96 96">
+              <circle cx="48" cy="48" r="40" fill="none" class="ring-bg" stroke-width="8" />
+              <circle id="summary-ring" cx="48" cy="48" r="40" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" class="ring-progress" />
+            </svg>
+            <div class="ring-center">
+              <span id="summary-percent" class="ring-pct tabular">0%</span>
+              <span class="ring-label">meta</span>
+            </div>
+          </div>
+
+          <div class="summary-copy">
+            <div class="summary-top-row">
+              <div class="min-w-0">
+                <h2 id="summary-headline" class="section-heading">Sin misiones configuradas</h2>
+                <p id="summary-subtitle" class="muted-copy">Añade tu primera misión diaria para empezar a ganar XP.</p>
+              </div>
+            </div>
+
+            <div class="summary-stats">
+              <div class="stat-item">
+                <span class="stat-label">Listas:</span>
+                <span id="stat-completed" class="stat-value tabular">0 / 0</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Racha:</span>
+                <span id="stat-streak" class="stat-value tabular">0 días</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Semana:</span>
+                <span id="stat-weekly" class="stat-value tabular">0 / 5 días</span>
+              </div>
+            </div>
+
+            <!-- Weekly Goal Mini Dots -->
+            <div id="weekly-dots" class="weekly-dots" aria-label="Avance de la semana"></div>
           </div>
         </div>
 
-        <div class="summary-copy">
-          <div>
-            <h2 id="summary-headline" class="section-heading">Sin misiones configuradas</h2>
-            <p id="summary-subtitle" class="muted-copy">Añade tu primera misión diaria para empezar a ganar XP.</p>
+        <!-- XP & Level Card -->
+        <div id="xp-card" class="surface-card xp-card">
+          <div class="xp-top">
+            <div class="xp-identity">
+              <div id="level-crest" class="level-crest">
+                <span class="crest-tag">NV</span>
+                <span id="xp-level-num" class="crest-num tabular">1</span>
+              </div>
+              <div class="min-w-0">
+                <h2 id="xp-rank-name" class="rank-name">Iniciado</h2>
+                <p class="xp-total-copy tabular"><span id="xp-total-label">0 XP</span> · <span id="xp-shields-label">0 escudos</span></p>
+              </div>
+            </div>
+            <span id="xp-day-badge" class="badge badge-warning tabular">+0 XP día</span>
           </div>
-          <div class="summary-stats">
-            <div class="stat-item">
-              <span class="stat-label">Completadas:</span>
-              <span id="stat-completed" class="stat-value tabular">0 / 0</span>
+
+          <div class="xp-progress-block">
+            <div class="xp-progress-labels">
+              <span class="xp-fraction tabular"><span id="xp-current-level">0</span> / <span id="xp-next-level">200</span> XP</span>
+              <span id="xp-to-next" class="muted-small tabular">Faltan 200 XP</span>
             </div>
-            <div class="stat-item">
-              <span class="stat-label">Pendientes:</span>
-              <span id="stat-pending" class="stat-value tabular">0</span>
+            <div class="progress-track" role="progressbar" aria-label="Progreso de experiencia hacia el siguiente nivel">
+              <div id="xp-bar-fill" class="progress-fill" style="width: 0%; background-color: var(--warning);"></div>
             </div>
-            <div class="stat-item">
-              <span class="stat-label">Racha:</span>
-              <span id="stat-streak" class="stat-value tabular">0 días</span>
+            <div class="xp-actions-row">
+              <button id="btn-toggle-rest" type="button" class="btn-secondary btn-xs">
+                Marcar descanso
+              </button>
+              <button id="btn-use-shield" type="button" class="btn-secondary btn-xs hidden">
+                Usar escudo
+              </button>
             </div>
           </div>
         </div>
+      </section>
+
+      <!-- Main Today Split: Missions + Daily Check-in / Mini Calendar -->
+      <div class="today-grid">
+        <section aria-label="Misiones del día" class="missions-col">
+          <!-- Search + Filters -->
+          <div class="controls-stack">
+            <div class="search-row">
+              <label for="search-missions" class="sr-only">Buscar ejercicio</label>
+              <div class="search-box input-field">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="search-missions" type="search" placeholder="Buscar ejercicio..." class="search-input" />
+              </div>
+
+              <label for="category-filter" class="sr-only">Filtrar por categoría</label>
+              <select id="category-filter" class="input-field select-compact">
+                <option value="all">Todas</option>
+                <option value="Fuerza">Fuerza</option>
+                <option value="Cardio">Cardio</option>
+                <option value="Core">Core</option>
+                <option value="Movilidad">Movilidad</option>
+              </select>
+            </div>
+
+            <div class="filters-bar">
+              <div class="tabs-group" role="tablist" aria-label="Filtrar misiones por estado">
+                <button id="filter-all" type="button" role="tab" data-filter="all" class="tab-btn tab-btn-active">
+                  Hoy <span id="count-all" class="tab-count tabular">0</span>
+                </button>
+                <button id="filter-pending" type="button" role="tab" data-filter="pending" class="tab-btn">
+                  Pendientes <span id="count-pending" class="tab-count tabular">0</span>
+                </button>
+                <button id="filter-done" type="button" role="tab" data-filter="done" class="tab-btn">
+                  Listas <span id="count-done" class="tab-count tabular">0</span>
+                </button>
+                <button id="filter-other-days" type="button" role="tab" data-filter="other" class="tab-btn">
+                  Otros días <span id="count-other" class="tab-count tabular">0</span>
+                </button>
+              </div>
+
+              <button id="btn-reset-day" type="button" class="btn-ghost btn-compact" title="Reiniciar el progreso registrado este día">
+                Reiniciar día
+              </button>
+            </div>
+          </div>
+
+          <main id="missions-list" class="missions-list"></main>
+
+          <!-- Empty State -->
+          <div id="empty-state" class="surface-card empty-state hidden">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>
+            </div>
+            <div class="empty-copy">
+              <h3 id="empty-title" class="empty-title">Sin misiones por ahora</h3>
+              <p id="empty-description" class="muted-copy">Crea tu primera misión diaria indicando el ejercicio, la meta al día, frecuencia y dificultad.</p>
+            </div>
+            <button id="btn-empty-add" type="button" class="btn-primary btn-compact-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              <span>Añadir misión</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Side Panel on Today: Daily Energy/Mood & Note + Quick Calendar Preview -->
+        <aside class="today-aside">
+          <div class="surface-card checkin-card">
+            <div class="card-head-tight">
+              <h2 class="section-heading">Sensación y nota del día</h2>
+              <span id="checkin-saved-tag" class="muted-small">Guardado local</span>
+            </div>
+            <div id="mood-selector" class="mood-grid" role="group" aria-label="Nivel de energía o ánimo"></div>
+            <label for="daily-note-input" class="sr-only">Nota del día</label>
+            <textarea id="daily-note-input" rows="3" maxlength="300" placeholder="¿Cómo te sentiste entrenando hoy? (opcional)" class="input-field note-textarea"></textarea>
+          </div>
+
+          <div class="surface-card mini-cal-promo">
+            <div class="card-head-tight">
+              <div>
+                <h2 class="section-heading">Tu Lienzo del Mes</h2>
+                <p id="mini-cal-subtitle" class="muted-small">0 días pintados este mes</p>
+              </div>
+              <button type="button" data-nav="calendar" class="btn-secondary btn-xs">Abrir lienzo</button>
+            </div>
+            <div id="mini-calendar-strip" class="mini-cal-strip"></div>
+          </div>
+        </aside>
       </div>
+    </div>
 
-      <!-- XP & Levels -->
-      <div id="xp-card" class="surface-card xp-card">
-        <div class="xp-top">
-          <div class="xp-identity">
-            <div id="level-crest" class="level-crest">
-              <span class="crest-tag">NV</span>
-              <span id="xp-level-num" class="crest-num tabular">1</span>
-            </div>
+    <!-- ================================================================
+         VIEW 2: CALENDARIO (Modern Painting Monthly Gallery)
+         ================================================================ -->
+    <section id="view-calendar" class="view-section hidden" aria-label="Calendario artístico mensual">
+      <div class="calendar-layout">
+        <div class="surface-card calendar-card-lg">
+          <div class="cal-header">
             <div class="min-w-0">
-              <h2 id="xp-rank-name" class="rank-name">Iniciado</h2>
-              <p class="xp-total-copy tabular"><span id="xp-total-label">0 XP</span> acumulados</p>
+              <h2 class="section-heading">Lienzo Mensual</h2>
+              <p id="cal-month-title" class="muted-small cal-month-name"></p>
+            </div>
+
+            <div class="cal-header-tools">
+              <div class="date-nav date-nav-sm">
+                <button id="btn-cal-prev" type="button" title="Mes anterior" aria-label="Mes anterior" class="btn-icon-sm">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button id="btn-cal-current" type="button" class="btn-today-sm">Mes</button>
+                <button id="btn-cal-next" type="button" title="Mes siguiente" aria-label="Mes siguiente" class="btn-icon-sm">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+
+              <button id="btn-share-card" type="button" class="btn-primary btn-xs">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>
+                <span>Compartir PNG</span>
+              </button>
             </div>
           </div>
-          <span id="xp-day-badge" class="badge badge-warning tabular" title="Experiencia generada en el día seleccionado">+0 XP día</span>
+
+          <div class="cal-metrics">
+            <div class="cal-metric-box">
+              <div id="cal-stat-active" class="cal-metric-val tabular">0</div>
+              <div class="cal-metric-lbl">Con ejercicio</div>
+            </div>
+            <div class="cal-metric-box">
+              <div id="cal-stat-rest" class="cal-metric-val tabular">0</div>
+              <div class="cal-metric-lbl">Descanso</div>
+            </div>
+            <div class="cal-metric-box">
+              <div id="cal-stat-missed" class="cal-metric-val tabular">0</div>
+              <div class="cal-metric-lbl">Sin ejercicio</div>
+            </div>
+            <div class="cal-metric-box">
+              <div id="cal-stat-rate" class="cal-metric-val tabular">0%</div>
+              <div class="cal-metric-lbl">Constancia</div>
+            </div>
+          </div>
+
+          <div class="cal-weekdays">
+            <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+          </div>
+
+          <div id="calendar-grid" class="cal-grid" role="grid" aria-label="Días del mes"></div>
+
+          <div class="cal-legend">
+            <div class="legend-item">
+              <span class="legend-swatch" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M-2 14 C2 2, 16 0, 24 8 C26 18, 16 26, 4 24 Z" fill="#E85D4A" opacity="0.88"/><path d="M2 19 C9 11, 15 10, 23 4" stroke="#2D5BFF" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.82"/><circle cx="18" cy="18" r="3.2" fill="#F4B942"/></svg>
+              </span>
+              <span>Meta 100%</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-swatch" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M-1 20 C6 12, 12 8, 22 4" stroke="#1FA97C" stroke-width="6.5" stroke-linecap="round" fill="none" opacity="0.82"/><path d="M10 21 C15 17, 19 15, 24 14" stroke="#F7C948" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.85"/></svg>
+              </span>
+              <span>Parcial</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-swatch" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M-2 16 C8 12, 16 18, 26 14 L26 26 L-2 26 Z" fill="#6BA3BE" opacity="0.45"/><path d="M0 10 C8 6, 16 12, 24 8" stroke="#6BA3BE" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.7"/></svg>
+              </span>
+              <span>Descanso / Escudo</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-swatch legend-swatch-empty" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 20 L20 4 M8 22 L22 8 M2 16 L16 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.3"/></svg>
+              </span>
+              <span>Sin ejercicio</span>
+            </div>
+          </div>
         </div>
 
-        <div class="xp-progress-block">
-          <div class="xp-progress-labels">
-            <span class="xp-fraction tabular"><span id="xp-current-level">0</span> / <span id="xp-next-level">200</span> XP</span>
-            <span id="xp-to-next" class="muted-small tabular">Faltan 200 XP</span>
+        <!-- Right side of Calendar: Palette Picker + Selected Day Detail -->
+        <div class="calendar-side">
+          <div class="surface-card cal-detail-card">
+            <div class="card-head-tight">
+              <div>
+                <h3 id="cal-detail-date" class="section-heading">Día seleccionado</h3>
+                <p id="cal-detail-status" class="muted-small">Sin actividad</p>
+              </div>
+              <span id="cal-detail-xp" class="badge badge-warning tabular">0 XP</span>
+            </div>
+
+            <div id="cal-detail-missions" class="cal-detail-list"></div>
+            <div id="cal-detail-note" class="cal-detail-note hidden"></div>
+
+            <div class="cal-detail-actions">
+              <button id="btn-cal-go-today" type="button" class="btn-primary btn-xs">Editar este día</button>
+              <button id="btn-cal-toggle-rest" type="button" class="btn-secondary btn-xs">Día de descanso</button>
+            </div>
           </div>
-          <div class="progress-track" role="progressbar" aria-label="Progreso de experiencia hacia el siguiente nivel">
-            <div id="xp-bar-fill" class="progress-fill" style="width: 0%; background-color: var(--warning);"></div>
+
+          <div class="surface-card palette-card">
+            <h3 class="section-heading">Paleta del lienzo</h3>
+            <p class="muted-small">Cambia el estilo pictórico de tu calendario.</p>
+            <div id="palette-picker" class="palette-list"></div>
           </div>
-          <p class="muted-small xp-formula">+80 XP por misión · +50 XP día perfecto · +15 XP/día racha</p>
         </div>
       </div>
     </section>
 
-    <!-- Main Layout: Missions + Modern Art Calendar -->
-    <div class="main-grid">
-
-      <!-- Missions Column -->
-      <section aria-label="Misiones del día" class="missions-col">
-        <div class="filters-bar">
-          <div class="tabs-group" role="tablist" aria-label="Filtrar misiones por estado">
-            <button id="filter-all" type="button" role="tab" data-filter="all" class="tab-btn tab-btn-active">
-              Todas <span id="count-all" class="tab-count tabular">0</span>
-            </button>
-            <button id="filter-pending" type="button" role="tab" data-filter="pending" class="tab-btn">
-              Pendientes <span id="count-pending" class="tab-count tabular">0</span>
-            </button>
-            <button id="filter-done" type="button" role="tab" data-filter="done" class="tab-btn">
-              Listas <span id="count-done" class="tab-count tabular">0</span>
-            </button>
-          </div>
-
-          <div class="filter-actions">
-            <label for="category-filter" class="sr-only">Filtrar por categoría</label>
-            <select id="category-filter" class="input-field select-compact">
-              <option value="all">Todas las categorías</option>
-              <option value="Fuerza">Fuerza</option>
-              <option value="Cardio">Cardio</option>
-              <option value="Core">Core</option>
-              <option value="Movilidad">Movilidad</option>
-            </select>
-
-            <button id="btn-reset-day" type="button" class="btn-ghost btn-compact" title="Reiniciar el progreso registrado este día">
-              Reiniciar
-            </button>
-          </div>
+    <!-- ================================================================
+         VIEW 3: PROGRESO (Charts, Medals, PRs, Consistency)
+         ================================================================ -->
+    <section id="view-progress" class="view-section hidden" aria-label="Estadísticas, medallas y récords">
+      <div class="progress-kpi-grid">
+        <div class="surface-card kpi-card">
+          <span class="muted-small">Nivel y Rango</span>
+          <strong id="prog-level-val" class="kpi-val tabular">NV 1 · Iniciado</strong>
+          <span id="prog-xp-sub" class="muted-small tabular">0 XP acumulados</span>
         </div>
-
-        <main id="missions-list" class="missions-list"></main>
-
-        <!-- Empty State -->
-        <div id="empty-state" class="surface-card empty-state hidden">
-          <div class="empty-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>
-          </div>
-          <div class="empty-copy">
-            <h3 id="empty-title" class="empty-title">Sin misiones por ahora</h3>
-            <p id="empty-description" class="muted-copy">Crea tu primera misión diaria indicando el ejercicio, la meta al día y registra tu avance.</p>
-          </div>
-          <button id="btn-empty-add" type="button" class="btn-primary btn-compact-primary">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-            <span>Añadir misión</span>
-          </button>
+        <div class="surface-card kpi-card">
+          <span class="muted-small">Racha actual / Mejor</span>
+          <strong id="prog-streak-val" class="kpi-val tabular">0 / 0 días</strong>
+          <span id="prog-shields-sub" class="muted-small tabular">0 escudos disponibles</span>
         </div>
-      </section>
-
-      <!-- Modern Art Calendar Column -->
-      <aside aria-label="Calendario artístico de actividad" class="surface-card calendar-card">
-        <div class="cal-header">
-          <div class="min-w-0">
-            <h2 class="section-heading">Lienzo Mensual</h2>
-            <p id="cal-month-title" class="muted-small cal-month-name"></p>
-          </div>
-
-          <div class="date-nav date-nav-sm">
-            <button id="btn-cal-prev" type="button" title="Mes anterior" aria-label="Mes anterior" class="btn-icon-sm">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-            </button>
-            <button id="btn-cal-current" type="button" class="btn-today-sm">Mes</button>
-            <button id="btn-cal-next" type="button" title="Mes siguiente" aria-label="Mes siguiente" class="btn-icon-sm">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-            </button>
-          </div>
+        <div class="surface-card kpi-card">
+          <span class="muted-small">Medallas desbloqueadas</span>
+          <strong id="prog-badges-val" class="kpi-val tabular">0 / 12</strong>
+          <span class="muted-small">Logros reales</span>
         </div>
-
-        <div class="cal-metrics">
-          <div class="cal-metric-box">
-            <div id="cal-stat-active" class="cal-metric-val tabular">0</div>
-            <div class="cal-metric-lbl">Con ejercicio</div>
-          </div>
-          <div class="cal-metric-box">
-            <div id="cal-stat-missed" class="cal-metric-val tabular">0</div>
-            <div class="cal-metric-lbl">Sin ejercicio</div>
-          </div>
-          <div class="cal-metric-box">
-            <div id="cal-stat-rate" class="cal-metric-val tabular">0%</div>
-            <div class="cal-metric-lbl">Constancia</div>
-          </div>
+        <div class="surface-card kpi-card">
+          <span class="muted-small">Meta semanal</span>
+          <strong id="prog-weekly-val" class="kpi-val tabular">0 / 5 días</strong>
+          <button id="btn-share-card-prog" type="button" class="btn-link" style="text-align:left; margin-top:2px;">Compartir tarjeta PNG →</button>
         </div>
-
-        <div class="cal-weekdays">
-          <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
-        </div>
-
-        <div id="calendar-grid" class="cal-grid" role="grid" aria-label="Días del mes"></div>
-
-        <div id="cal-selected-info" class="cal-inspector">
-          <span id="cal-selected-text" class="cal-inspector-text">Hoy</span>
-          <span id="cal-selected-xp" class="cal-inspector-xp tabular">0 XP</span>
-        </div>
-
-        <div class="cal-legend">
-          <div class="legend-item">
-            <span class="legend-swatch" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M-2 14 C2 2, 16 0, 24 8 C26 18, 16 26, 4 24 Z" fill="#E85D4A" opacity="0.88"/><path d="M2 19 C9 11, 15 10, 23 4" stroke="#2D5BFF" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.82"/><circle cx="18" cy="18" r="3.2" fill="#F4B942"/></svg>
-            </span>
-            <span>Meta 100%</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-swatch" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M-1 20 C6 12, 12 8, 22 4" stroke="#1FA97C" stroke-width="6.5" stroke-linecap="round" fill="none" opacity="0.82"/><path d="M10 21 C15 17, 19 15, 24 14" stroke="#F7C948" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.85"/></svg>
-            </span>
-            <span>Parcial</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-swatch legend-swatch-empty" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 20 L20 4 M8 22 L22 8 M2 16 L16 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.3"/></svg>
-            </span>
-            <span>Sin ejercicio</span>
-          </div>
-        </div>
-      </aside>
-    </div>
-
-    <!-- Footer with local backup tools -->
-    <footer class="app-footer">
-      <span>Datos guardados localmente en tu dispositivo.</span>
-      <div class="footer-tools">
-        <button id="btn-export-data" type="button" class="btn-link">Exportar respaldo</button>
-        <span aria-hidden="true">·</span>
-        <button id="btn-import-data" type="button" class="btn-link">Importar</button>
-        <input id="input-import-file" type="file" accept="application/json" class="hidden" />
       </div>
-    </footer>
+
+      <div class="progress-charts-grid">
+        <div class="surface-card chart-card">
+          <div class="card-head-tight">
+            <div>
+              <h2 class="section-heading">Últimos 14 días</h2>
+              <p class="muted-small">Cumplimiento diario (%) y XP generado</p>
+            </div>
+          </div>
+          <div id="trend-chart-container" class="trend-chart-wrap"></div>
+        </div>
+
+        <div class="surface-card chart-card">
+          <div class="card-head-tight">
+            <div>
+              <h2 class="section-heading">Equilibrio por categoría</h2>
+              <p class="muted-small">Distribución real de tus sesiones registradas</p>
+            </div>
+          </div>
+          <div id="category-bars" class="category-bars"></div>
+        </div>
+      </div>
+
+      <!-- Personal Records & Consistency per mission -->
+      <div class="surface-card section-card">
+        <div class="card-head-tight">
+          <div>
+            <h2 class="section-heading">Récords Personales (PR) y Consistencia</h2>
+            <p class="muted-small">Tu mejor marca diaria y porcentaje de cumplimiento reciente por ejercicio</p>
+          </div>
+        </div>
+        <div id="pr-list" class="pr-list"></div>
+      </div>
+
+      <!-- 12 Achievements / Medals -->
+      <div class="surface-card section-card">
+        <div class="card-head-tight">
+          <div>
+            <h2 class="section-heading">Medallas y Logros</h2>
+            <p class="muted-small">Desbloquéalas manteniendo constancia, superando metas y probando categorías</p>
+          </div>
+        </div>
+        <div id="achievements-grid" class="achievements-grid"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 4: AJUSTES (Preferences, Reminders, Archive, Backup)
+         ================================================================ -->
+    <section id="view-settings" class="view-section hidden" aria-label="Ajustes y respaldo de datos">
+      <div class="settings-grid">
+        <div class="surface-card section-card">
+          <h2 class="section-heading">Preferencias de entrenamiento</h2>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Meta semanal de días activos</div>
+              <div class="muted-small">Cuántos días a la semana buscas entrenar</div>
+            </div>
+            <select id="setting-weekly-goal" class="input-field select-compact tabular">
+              <option value="1">1 día / sem</option>
+              <option value="2">2 días / sem</option>
+              <option value="3">3 días / sem</option>
+              <option value="4">4 días / sem</option>
+              <option value="5">5 días / sem</option>
+              <option value="6">6 días / sem</option>
+              <option value="7">7 días / sem</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Sonidos de feedback</div>
+              <div class="muted-small">Tonos suaves al sumar, completar o finalizar el temporizador</div>
+            </div>
+            <label class="switch">
+              <input id="setting-sound" type="checkbox" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Ordenar pendientes primero</div>
+              <div class="muted-small">Mueve automáticamente las misiones completadas al final</div>
+            </div>
+            <label class="switch">
+              <input id="setting-sort-pending" type="checkbox" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Recordatorio diario</div>
+              <div id="reminder-status" class="muted-small">Notificación local si tienes misiones pendientes</div>
+            </div>
+            <div class="reminder-controls">
+              <input id="setting-reminder-time" type="time" value="19:00" class="input-field select-compact tabular" aria-label="Hora del recordatorio" />
+              <label class="switch">
+                <input id="setting-reminder-enabled" type="checkbox" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Probar notificación</div>
+              <div class="muted-small">Verifica que tu dispositivo muestre avisos locales</div>
+            </div>
+            <button id="btn-test-notif" type="button" class="btn-secondary btn-xs">Probar aviso</button>
+          </div>
+        </div>
+
+        <div class="surface-card section-card">
+          <h2 class="section-heading">Misiones archivadas</h2>
+          <p class="muted-small">Las misiones pausadas conservan todo su historial, PRs y XP.</p>
+          <div id="archived-list" class="archived-list"></div>
+        </div>
+
+        <div class="surface-card section-card settings-span-2">
+          <h2 class="section-heading">Respaldo y datos locales</h2>
+          <p class="muted-small">Tus datos permanecen 100% en tu dispositivo. Puedes exportarlos en JSON (respaldo completo) o CSV (Excel / Sheets).</p>
+
+          <div class="backup-actions">
+            <button id="btn-export-json" type="button" class="btn-secondary btn-compact">Exportar respaldo (JSON)</button>
+            <button id="btn-export-csv" type="button" class="btn-secondary btn-compact">Exportar historial (CSV)</button>
+            <button id="btn-import-json" type="button" class="btn-secondary btn-compact">Importar JSON</button>
+            <input id="input-import-file" type="file" accept="application/json" class="hidden" />
+            <button id="btn-wipe-all" type="button" class="btn-secondary btn-compact btn-danger-outline">Borrar todos los datos</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" aria-label="Navegación móvil">
+    <button type="button" data-nav="today" class="bottom-nav-btn bottom-nav-active">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Hoy</span>
+    </button>
+    <button type="button" data-nav="calendar" class="bottom-nav-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+      <span>Lienzo</span>
+    </button>
+    <button type="button" data-nav="progress" class="bottom-nav-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <span>Progreso</span>
+    </button>
+    <button type="button" data-nav="settings" class="bottom-nav-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      <span>Ajustes</span>
+    </button>
+  </nav>
 
   <!-- Add / Edit Mission Modal -->
   <div id="mission-modal" class="modal-root hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -261,7 +542,7 @@
       <div class="modal-header">
         <div>
           <h2 id="modal-title" class="modal-title">Nueva misión diaria</h2>
-          <p id="modal-subtitle" class="muted-small">Define el ejercicio, la cantidad objetivo al día y tu avance actual.</p>
+          <p id="modal-subtitle" class="muted-small">Configura el ejercicio, meta, dificultad y días de la semana.</p>
         </div>
         <button id="btn-close-modal" type="button" aria-label="Cerrar ventana" class="btn-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -300,10 +581,17 @@
 
         <div class="field-row">
           <div class="field-group">
-            <label for="field-achieved" class="field-label">Cuánto se logró</label>
+            <label for="field-achieved" class="field-label">Logrado hoy</label>
             <input id="field-achieved" type="number" min="0" step="any" value="0" placeholder="0" class="input-field input-lg tabular" />
           </div>
 
+          <div class="field-group">
+            <label for="field-custom-step" class="field-label">Paso rápido (opcional)</label>
+            <input id="field-custom-step" type="number" min="0.1" step="any" placeholder="Automático" class="input-field input-lg tabular" />
+          </div>
+        </div>
+
+        <div class="field-row">
           <div class="field-group">
             <label for="field-category" class="field-label">Categoría</label>
             <select id="field-category" class="input-field input-lg">
@@ -313,6 +601,22 @@
               <option value="Movilidad">Movilidad</option>
             </select>
           </div>
+
+          <div class="field-group">
+            <label for="field-difficulty" class="field-label">Dificultad (multiplicador XP)</label>
+            <select id="field-difficulty" class="input-field input-lg">
+              <option value="easy">Fácil (×0.75 XP)</option>
+              <option value="medium" selected>Media (×1 XP)</option>
+              <option value="hard">Difícil (×1.5 XP)</option>
+              <option value="epic">Épica (×2 XP)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Días programados</span>
+          <div id="field-days-picker" class="days-picker" role="group" aria-label="Seleccionar días de la semana"></div>
+          <p id="error-days" class="field-error hidden">Elige al menos un día de la semana.</p>
         </div>
 
         <div class="modal-footer">
@@ -320,6 +624,53 @@
           <button id="btn-save-mission" type="submit" class="btn-primary btn-modal">Guardar misión</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Integrated Timer Modal (Countdown / Stopwatch / Rest) -->
+  <div id="timer-modal" class="modal-root hidden" role="dialog" aria-modal="true" aria-labelledby="timer-title">
+    <div id="timer-backdrop" class="modal-backdrop"></div>
+
+    <div class="surface-card modal-panel timer-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="timer-title" class="modal-title">Temporizador</h2>
+          <p class="muted-small">Cuenta regresiva, descanso entre series o cronómetro libre.</p>
+        </div>
+        <button id="btn-close-timer" type="button" aria-label="Cerrar temporizador" class="btn-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="tabs-group" role="tablist">
+        <button type="button" data-timer-mode="countdown" class="tab-btn tab-btn-active">Cuenta regresiva / Descanso</button>
+        <button type="button" data-timer-mode="stopwatch" class="tab-btn">Cronómetro</button>
+      </div>
+
+      <div class="timer-display-box">
+        <div id="timer-readout" class="timer-readout tabular">01:00</div>
+        <div id="timer-presets" class="timer-presets">
+          <button type="button" data-timer-sec="30" class="btn-secondary btn-xs tabular">30s</button>
+          <button type="button" data-timer-sec="60" class="btn-secondary btn-xs tabular">60s</button>
+          <button type="button" data-timer-sec="90" class="btn-secondary btn-xs tabular">90s</button>
+          <button type="button" data-timer-sec="120" class="btn-secondary btn-xs tabular">2m</button>
+          <button type="button" data-timer-sec="300" class="btn-secondary btn-xs tabular">5m</button>
+          <button type="button" data-timer-sec="600" class="btn-secondary btn-xs tabular">10m</button>
+        </div>
+      </div>
+
+      <div class="timer-controls">
+        <button id="btn-timer-start" type="button" class="btn-primary btn-modal">Iniciar</button>
+        <button id="btn-timer-reset" type="button" class="btn-secondary btn-modal">Reiniciar</button>
+      </div>
+
+      <div class="timer-log-section">
+        <label for="timer-mission-select" class="field-label">Sumar tiempo transcurrido a una misión</label>
+        <div class="timer-log-row">
+          <select id="timer-mission-select" class="input-field input-lg"></select>
+          <button id="btn-timer-log" type="button" class="btn-secondary btn-modal">Sumar</button>
+        </div>
+      </div>
     </div>
   </div>
 

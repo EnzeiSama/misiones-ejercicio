@@ -1,27 +1,32 @@
-# Misiones de Ejercicio
+# Misiones de Ejercicio (v2.0)
 
-Aplicación móvil (Capacitor Android e iOS) y PWA instalable sin conexión para llevar tus misiones diarias de ejercicio, ganar experiencia (XP), subir de nivel y pintar tu calendario mensual estilo pintura moderna.
+Aplicación móvil (Capacitor Android e iOS) y PWA instalable sin conexión para llevar tus misiones diarias de ejercicio, ganar experiencia (XP), desbloquear medallas, registrar récords personales y pintar tu calendario mensual estilo pintura moderna.
 
-## Características
+## Novedades v2.0 (20 mejoras basadas en 10 apps líderes)
 
-* **Misiones diarias sin datos de relleno:** comienza en limpio; añades tus ejercicios, la meta al día, unidad y categoría, y registras cuánto lograste con botones rápidos o edición directa.
-* **Sistema de XP y niveles:** suma experiencia por avance parcial, misiones completadas (`+80 XP`), esfuerzo extra, día perfecto (`+50 XP`) y racha diaria (`+15 XP/día`), con rangos de *Iniciado* a *Leyenda*.
-* **Lienzo Mensual (estilo pintura moderna):** cada día del mes se pinta con composiciones SVG de pinceladas orgánicas (meta 100%, avance parcial o lienzo sin ejercicio).
-* **100% local y sin conexión:** tus datos viven en tu dispositivo, con opción para exportar e importar respaldos en JSON, tema claro/oscuro y respuesta háptica nativa en móvil.
+* **Frecuencia semanal por misión (`L M X J V S D`)**: programa qué días aplica cada ejercicio sin penalizar tus días libres.
+* **Días de descanso y Escudos de Racha**: marca días de recuperación o protege tu racha con escudos ganados cada 2 niveles.
+* **Dificultad con multiplicador de XP**: Fácil (`×0.75`), Media (`×1`), Difícil (`×1.5`) y Épica (`×2`).
+* **Temporizador integrado**: cuenta regresiva, accesos de descanso (`30s`–`10m`) y cronómetro conectado directamente a tus misiones.
+* **12 Medallas desbloqueables y Récords Personales (PR)** automáticos por ejercicio.
+* **Sensación/energía y notas diarias** guardadas por fecha y visibles desde el calendario.
+* **Progreso y analítica**: gráfico de tendencias de los últimos 14 días, equilibrio por categoría, mejor racha histórica y consistencia por misión.
+* **3 paletas artísticas** para el *Lienzo Mensual* (*Matisse Gouache*, *Terracota & Océano*, *Botánico & Ocre*) + **Tarjeta resumen PNG compartible**.
+* **Feedback táctil y sonoro**: sonidos sintetizados offline (Web Audio API), vibración háptica nativa y confeti artístico.
+* **Productividad y respaldo**: búsqueda, reordenamiento, paso rápido personalizable, historial de tandas del día, archivado sin perder historial, recordatorios diarios locales, meta semanal configurable y exportación **JSON** y **CSV**.
+* **Cero datos inventados**: inicia completamente en limpio.
 
 ## Instalar como PWA (celular o PC)
 
-Una vez publicada en GitHub Pages:
-* **Android (Chrome):** abre la URL y toca el botón **Instalar** (o menú `⋮` → *Instalar aplicación*).
-* **iPhone / iPad (Safari):** abre la URL, toca **Compartir** → **Agregar a inicio**.
+* **Android (Chrome):** abre la URL de GitHub Pages y toca **Instalar**.
+* **iPhone / iPad (Safari):** abre la URL → **Compartir** → **Agregar a inicio**.
 
-## Compilar app móvil (Android e iOS)
+## Desarrollo y compilación móvil
 
 ```bash
 npm install
-npm run build
-npx cap sync
+npm run build:mobile
 ```
 
-* **Android:** abre la carpeta `android/` en Android Studio (`npx cap open android`) o descarga el APK generado automáticamente en la pestaña **Actions → Compilar APK de Android** de este repositorio.
-* **iOS (requiere macOS y Xcode):** ejecuta `npx cap open ios` para compilar e instalar en iPhone.
+* **Android:** `npm run cap:android` (o descarga el APK desde **Actions → Compilar APK de Android**).
+* **iOS (macOS + Xcode):** `npm run cap:ios`.
